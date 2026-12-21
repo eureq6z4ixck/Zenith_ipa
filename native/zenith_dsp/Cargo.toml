@@ -6,7 +6,7 @@ publish = false
 
 [lib]
 name = "zenith_dsp"
-crate-type = ["staticlib", "cdylib", "rlib"]
+crate-type = ["staticlib", "rlib"]
 
 [features]
 default = ["c-ffi"]
@@ -21,4 +21,4 @@ realfft = "3"
 opt-level = 3
 lto = true
 codegen-units = 1
-strip = true
+strip = "none"

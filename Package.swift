@@ -70,6 +70,9 @@ let package = Package(
                 .headerSearchPath("third_party"),
                 .headerSearchPath("third_party/signalsmith-linear"),
                 .unsafeFlags(["-O3", "-fno-fast-math"]),
+            ],
+            linkerSettings: [
+                .linkedLibrary("c++"),
             ]
         ),
 
