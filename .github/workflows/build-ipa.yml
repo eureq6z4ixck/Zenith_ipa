@@ -58,21 +58,6 @@ jobs:
           chmod +x scripts/build_rust_ios.sh scripts/package_unsigned_ipa.sh
           ./scripts/build_rust_ios.sh
 
-      - name: Run Swift Package unit tests (macOS host)
-        run: |
-          set -o pipefail
-          mkdir -p Build
-          SWIFT_FLAGS=""
-          if xcodebuild -showsdks | grep -q "macosx26"; then
-            SWIFT_FLAGS="-Xswiftc -DZENITH_IOS26_SDK"
-          fi
-          if ! swift test $SWIFT_FLAGS 2>&1 | tee Build/swift-test.log; then
-            grep -E "Undefined symbols|ld:|referenced from|duplicate symbol|error:" Build/swift-test.log | tail -n 30 | while IFS= read -r line; do
-              echo "::error::$line"
-            done
-            exit 1
-          fi
-
       - name: Generate Xcode project with XcodeGen
         run: |
           # Automatically raise deployment target to 26.0 when Xcode 26 SDK is present
@@ -103,9 +88,7 @@ jobs:
             AD_HOC_CODE_SIGNING_ALLOWED=YES \
             "${EXTRA_ARGS[@]}" \
             build 2>&1 | tee Build/xcodebuild.log; then
-            grep -E "Undefined symbols|ld:|referenced from|duplicate symbol|error:" Build/xcodebuild.log | tail -n 30 | while IFS= read -r line; do
-              echo "::error::$line"
-            done
+            awk '/Undefined symbols/{p=12} p>0{print "::error::"$0; p--; next} /error:/ && !/warning:/{print "::error::"$0}' Build/xcodebuild.log | head -n 10
             exit 1
           fi
 

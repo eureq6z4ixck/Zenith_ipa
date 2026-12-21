@@ -20,10 +20,11 @@ public final class OfflineDownloadManager {
     private let baseDirectory: URL
 
     public init() {
-        let appSupport = fm.urls(for: .applicationSupportDirectory, in: .userDomainMask).first
-            ?? fm.temporaryDirectory
+        let fileManager = FileManager.default
+        let appSupport = fileManager.urls(for: .applicationSupportDirectory, in: .userDomainMask).first
+            ?? fileManager.temporaryDirectory
         self.baseDirectory = appSupport.appendingPathComponent("ZenithOffline", isDirectory: true)
-        try? fm.createDirectory(at: baseDirectory, withIntermediateDirectories: true)
+        try? fileManager.createDirectory(at: baseDirectory, withIntermediateDirectories: true)
     }
 
     public func localAudioURL(for trackId: String) -> URL? {

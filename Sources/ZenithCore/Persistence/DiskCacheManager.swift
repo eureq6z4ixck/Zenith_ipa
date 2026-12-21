@@ -22,12 +22,13 @@ public actor DiskCacheManager {
         folderName: String = "ZenithDiskCache",
         maxUnprotectedBytes: Int64 = 1_500_000_000
     ) {
-        let caches = fm.urls(for: .cachesDirectory, in: .userDomainMask).first
-            ?? fm.temporaryDirectory
+        let fileManager = FileManager.default
+        let caches = fileManager.urls(for: .cachesDirectory, in: .userDomainMask).first
+            ?? fileManager.temporaryDirectory
         self.baseDirectory = caches.appendingPathComponent(folderName, isDirectory: true)
         self.indexURL = baseDirectory.appendingPathComponent("index.json")
         self.maxUnprotectedBytes = maxUnprotectedBytes
-        try? fm.createDirectory(at: baseDirectory, withIntermediateDirectories: true)
+        try? fileManager.createDirectory(at: baseDirectory, withIntermediateDirectories: true)
         if let data = try? Data(contentsOf: indexURL),
            let decoded = try? JSONDecoder().decode([String: EntryMetadata].self, from: data) {
             self.index = decoded
