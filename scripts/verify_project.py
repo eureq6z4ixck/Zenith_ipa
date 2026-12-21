@@ -147,8 +147,18 @@ def check_swift_and_metal_files() -> None:
 
         # Ensure iOS 26 Liquid Glass APIs are guarded for Xcode 16/26 dual-SDK CI safety
         if ".glassEffect(" in text or "GlassEffectContainer(" in text:
-            if "#available(iOS 26.0" not in text or "#if compiler(>=6.2)" not in text:
-                err(f"{rel}: uses iOS 26 Liquid Glass API without compiler(>=6.2) + #available(iOS 26.0) guard")
+            has_guard = (
+                "#available(iOS 26.0" in text
+                and ("#if ZENITH_IOS26_SDK" in text or "#if compiler(>=6.2)" in text)
+            )
+            if not has_guard:
+                err(f"{rel}: uses iOS 26 Liquid Glass API without ZENITH_IOS26_SDK/compiler(>=6.2) + #available(iOS 26.0) guard")
+
+        # Ensure iOS-only SwiftUI modifiers are guarded by #if os(iOS)
+        ios_only_mods = [".navigationBarHidden(", ".textInputAutocapitalization(", ".topBarLeading", "EditButton()"]
+        for mod in ios_only_mods:
+            if mod in text and "#if os(iOS)" not in text:
+                err(f"{rel}: uses iOS-only modifier {mod} without #if os(iOS) guard")
 
     ok(f"Validated {len(files)} Swift & Metal source files (UTF-8, balance, guards, no placeholders)")
 

@@ -306,7 +306,7 @@ public enum InnerTubeParser {
               let flex = renderer["flexColumns"] as? [[String: Any]] else {
             return nil
         }
-        let videoId = digDict(renderer, path: ["playlistItemData", "videoId"]) as? String
+        let videoId = digDict(renderer, path: ["playlistItemData"])?["videoId"] as? String
             ?? digDict(renderer, path: ["overlay", "musicItemThumbnailOverlayRenderer", "content", "musicPlayButtonRenderer", "playNavigationEndpoint", "watchEndpoint"])?["videoId"] as? String
             ?? digDict(flex.first, path: ["musicResponsiveListItemFlexColumnRenderer", "text", "runs", "0", "navigationEndpoint", "watchEndpoint"])?["videoId"] as? String
         guard let id = videoId, !id.isEmpty else { return nil }

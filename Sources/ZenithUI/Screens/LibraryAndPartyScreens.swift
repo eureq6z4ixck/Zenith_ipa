@@ -152,7 +152,7 @@ public struct LibraryScreen: View {
                 Form {
                     Section("Spotify Playlist URL") {
                         TextField("https://open.spotify.com/playlist/...", text: $spotifyURL)
-                            .textInputAutocapitalization(.never)
+                            .zenithNoAutocap()
                             .autocorrectionDisabled()
                     }
                     if let importStatus {
@@ -215,11 +215,11 @@ public struct ListenTogetherScreen: View {
                         .foregroundStyle(.white)
                     TextField("Party server URL (wss://...)", text: $settings.listenTogetherServerURL)
                         .textFieldStyle(.roundedBorder)
-                        .textInputAutocapitalization(.never)
+                        .zenithNoAutocap()
                         .autocorrectionDisabled()
                     TextField("Room code", text: $roomCode)
                         .textFieldStyle(.roundedBorder)
-                        .textInputAutocapitalization(.characters)
+                        .zenithCharactersAutocap()
                     TextField("Your name", text: $displayName)
                         .textFieldStyle(.roundedBorder)
 

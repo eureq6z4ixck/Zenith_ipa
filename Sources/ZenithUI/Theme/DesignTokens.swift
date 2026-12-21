@@ -69,7 +69,7 @@ public struct ZenithGlassModifier<S: Shape>: ViewModifier {
                 .background(.ultraThinMaterial, in: shape)
                 .overlay(shape.strokeBorder(Color.zenithGlassEdge, lineWidth: 0.8))
         } else {
-            #if compiler(>=6.2)
+            #if ZENITH_IOS26_SDK
             if #available(iOS 26.0, macOS 26.0, *) {
                 let glass: Glass = {
                     var g = Glass.regular
@@ -131,6 +131,33 @@ public extension View {
             tint: tint
         ))
     }
+
+    @ViewBuilder
+    func zenithNoAutocap() -> some View {
+        #if os(iOS)
+        self.textInputAutocapitalization(.never)
+        #else
+        self
+        #endif
+    }
+
+    @ViewBuilder
+    func zenithCharactersAutocap() -> some View {
+        #if os(iOS)
+        self.textInputAutocapitalization(.characters)
+        #else
+        self
+        #endif
+    }
+
+    @ViewBuilder
+    func zenithHideNavigationBar() -> some View {
+        #if os(iOS)
+        self.navigationBarHidden(true)
+        #else
+        self
+        #endif
+    }
 }
 
 /// Wrapper around iOS 26 `GlassEffectContainer` with zero-overhead fallback on older SDKs.
@@ -144,7 +171,7 @@ public struct ZenithGlassContainer<Content: View>: View {
     }
 
     public var body: some View {
-        #if compiler(>=6.2)
+        #if ZENITH_IOS26_SDK
         if #available(iOS 26.0, macOS 26.0, *) {
             GlassEffectContainer(spacing: spacing) {
                 content()

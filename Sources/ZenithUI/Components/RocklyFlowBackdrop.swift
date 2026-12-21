@@ -58,9 +58,9 @@ public struct RocklyFlowBackdrop: View {
                 width: 3,
                 height: 3,
                 points: [
-                    SIMD2(0.0, 0.0), SIMD2(0.5, 0.0), SIMD2(1.0, 0.0),
-                    SIMD2(0.0, 0.45 + sy * 0.4), SIMD2(0.5 + sx, 0.5 + sy), SIMD2(1.0, 0.55 - sy * 0.4),
-                    SIMD2(0.0, 1.0), SIMD2(0.5, 1.0), SIMD2(1.0, 1.0),
+                    SIMD2<Float>(0.0, 0.0), SIMD2<Float>(0.5, 0.0), SIMD2<Float>(1.0, 0.0),
+                    SIMD2<Float>(0.0, 0.45 + sy * 0.4), SIMD2<Float>(0.5 + sx, 0.5 + sy), SIMD2<Float>(1.0, 0.55 - sy * 0.4),
+                    SIMD2<Float>(0.0, 1.0), SIMD2<Float>(0.5, 1.0), SIMD2<Float>(1.0, 1.0),
                 ],
                 colors: meshColors
             )

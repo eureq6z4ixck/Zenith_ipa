@@ -15,7 +15,9 @@ public final class NowPlayingController {
     public var onSeek: ((TimeInterval) -> Void)?
 
     private var cachedArtworkURL: URL?
+    #if canImport(UIKit)
     private var cachedArtwork: MPMediaItemArtwork?
+    #endif
     private var configured = false
 
     public init() {}
@@ -69,11 +71,13 @@ public final class NowPlayingController {
         if let album = track.albumTitle {
             info[MPMediaItemPropertyAlbumTitle] = album
         }
+        #if canImport(UIKit)
         if let cachedArtwork, cachedArtworkURL == track.artworkURL {
             info[MPMediaItemPropertyArtwork] = cachedArtwork
         } else if let artURL = track.artworkURL {
             fetchArtworkIfNeeded(url: artURL)
         }
+        #endif
         MPNowPlayingInfoCenter.default().nowPlayingInfo = info
     }
 

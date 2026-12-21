@@ -128,5 +128,6 @@ let package = Package(
             path: "Tests/ZenithAudioEngineTests"
         ),
     ] + extraTargets,
+    swiftLanguageModes: [.v5],
     cxxLanguageStandard: .cxx17
 )

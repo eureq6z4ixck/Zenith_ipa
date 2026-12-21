@@ -1,3 +1,4 @@
+import AVFoundation
 import AVKit
 import SwiftUI
 import ZenithAudioEngine
@@ -549,7 +550,9 @@ public struct QueueSheetView: View {
             }
             .navigationTitle("Queue")
             .toolbar {
+                #if os(iOS)
                 ToolbarItem(placement: .topBarLeading) { EditButton() }
+                #endif
                 ToolbarItem(placement: .confirmationAction) { Button("Done") { dismiss() } }
             }
         }

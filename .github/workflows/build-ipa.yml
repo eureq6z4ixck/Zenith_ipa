@@ -59,7 +59,19 @@ jobs:
           ./scripts/build_rust_ios.sh
 
       - name: Run Swift Package unit tests (macOS host)
-        run: swift test
+        run: |
+          set -o pipefail
+          mkdir -p Build
+          SWIFT_FLAGS=""
+          if xcodebuild -showsdks | grep -q "macosx26"; then
+            SWIFT_FLAGS="-Xswiftc -DZENITH_IOS26_SDK"
+          fi
+          if ! swift test $SWIFT_FLAGS 2>&1 | tee Build/swift-test.log; then
+            grep -E "error:" Build/swift-test.log | head -n 25 | while IFS= read -r line; do
+              echo "::error::$line"
+            done
+            exit 1
+          fi
 
       - name: Generate Xcode project with XcodeGen
         run: |
@@ -73,7 +85,13 @@ jobs:
 
       - name: Build unsigned Release Zenith.app (iphoneos)
         run: |
-          xcodebuild \
+          set -o pipefail
+          mkdir -p Build
+          EXTRA_ARGS=()
+          if xcodebuild -showsdks | grep -q "iphoneos26"; then
+            EXTRA_ARGS+=('OTHER_SWIFT_FLAGS=$(inherited) -DZENITH_IOS26_SDK')
+          fi
+          if ! xcodebuild \
             -project Zenith.xcodeproj \
             -scheme Zenith \
             -configuration Release \
@@ -83,7 +101,13 @@ jobs:
             CODE_SIGNING_REQUIRED=NO \
             CODE_SIGN_IDENTITY="" \
             AD_HOC_CODE_SIGNING_ALLOWED=YES \
-            build
+            "${EXTRA_ARGS[@]}" \
+            build 2>&1 | tee Build/xcodebuild.log; then
+            grep -E "error:" Build/xcodebuild.log | head -n 25 | while IFS= read -r line; do
+              echo "::error::$line"
+            done
+            exit 1
+          fi
 
       - name: Package Zenith-iOS-unsigned.ipa
         run: |

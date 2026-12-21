@@ -75,7 +75,7 @@ public struct SettingsSheet: View {
                     VStack(alignment: .leading, spacing: 8) {
                         TextField("Module name (e.g. Hi-Res / Atmos)", text: $newModuleName)
                         TextField("https://your-module.example", text: $newModuleURL)
-                            .textInputAutocapitalization(.never)
+                            .zenithNoAutocap()
                             .autocorrectionDisabled()
                         HStack {
                             Button("Add Module") {
@@ -102,7 +102,7 @@ public struct SettingsSheet: View {
                     }
 
                     TextField("Cipher Fallback URL (optional)", text: $settings.cipherFallbackEndpoint)
-                        .textInputAutocapitalization(.never)
+                        .zenithNoAutocap()
                         .autocorrectionDisabled()
                 }
 

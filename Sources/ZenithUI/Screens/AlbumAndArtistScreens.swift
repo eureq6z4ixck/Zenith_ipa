@@ -205,7 +205,7 @@ public struct AlbumDetailScreen: View {
                 Spacer()
             }
         }
-        .navigationBarHidden(true)
+        .zenithHideNavigationBar()
         .task {
             if let fetched = try? await InnerTubeClient.shared.fetchAlbum(browseId: browseId) {
                 self.album = fetched
@@ -403,7 +403,7 @@ public struct ArtistDetailScreen: View {
                 Spacer()
             }
         }
-        .navigationBarHidden(true)
+        .zenithHideNavigationBar()
         .task {
             if let fetched = try? await InnerTubeClient.shared.fetchArtist(browseId: browseId) {
                 self.artist = fetched
