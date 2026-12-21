@@ -1,0 +1,72 @@
+name: Publish IPA to GitHub Release
+
+on:
+  push:
+    branches: ["main"]
+    paths:
+      - ".github/workflows/publish-release.yml"
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: "Release tag (e.g. v16.3.5)"
+        required: false
+        default: "v16.3.5"
+
+permissions:
+  contents: write
+  actions: read
+
+jobs:
+  publish-release:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Download latest built IPA artifact and publish Release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+          INPUT_TAG: ${{ inputs.tag }}
+        run: |
+          set -euo pipefail
+          if [[ "${GITHUB_REF}" == refs/tags/v* ]]; then
+            TAG="${GITHUB_REF_NAME}"
+          elif [[ -n "${INPUT_TAG}" ]]; then
+            TAG="${INPUT_TAG}"
+          else
+            TAG="v16.3.5"
+          fi
+
+          RUN_ID=$(gh run list --repo "$REPO" --workflow "build-ipa.yml" --status success --limit 1 --json databaseId --jq '.[0].databaseId')
+          if [[ -z "$RUN_ID" || "$RUN_ID" == "null" ]]; then
+            echo "::error::No successful Build Zenith iOS (.ipa) run found with an IPA artifact."
+            exit 1
+          fi
+
+          echo "Downloading Zenith-iOS-unsigned-ipa from run $RUN_ID..."
+          mkdir -p release_out
+          gh run download "$RUN_ID" --repo "$REPO" -n Zenith-iOS-unsigned-ipa -D release_out
+          ls -lh release_out
+
+          IPA_FILE="release_out/Zenith-iOS-unsigned.ipa"
+          if [[ ! -f "$IPA_FILE" ]]; then
+            echo "::error::Expected $IPA_FILE not found in artifact."
+            exit 1
+          fi
+
+          if gh release view "$TAG" --repo "$REPO" >/dev/null 2>&1; then
+            echo "Release $TAG already exists — uploading/replacing IPA asset..."
+            gh release upload "$TAG" "$IPA_FILE" --repo "$REPO" --clobber
+          else
+            echo "Creating Release $TAG..."
+            {
+              echo "Native Swift + SwiftUI (iOS 26 Liquid Glass) build of Zenith for iOS with Dual-Path Dolby Atmos (\`ec-3\` JOC), Hi-Res Lossless FLAC/ALAC, Rust/C++ DSP & Automix, and Word-Synced Lyrics."
+              echo ""
+              echo "### Install (Sideload)"
+              echo "1. Download \`Zenith-iOS-unsigned.ipa\` below."
+              echo "2. Install on iPhone using **SideStore**, **AltStore**, **LiveContainer**, or **ESign**."
+            } > release_notes.md
+            gh release create "$TAG" "$IPA_FILE" \
+              --repo "$REPO" \
+              --title "Zenith iOS $TAG" \
+              --notes-file release_notes.md
+          fi
