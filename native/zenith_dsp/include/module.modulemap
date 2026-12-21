@@ -1,0 +1,4 @@
+module ZenithDSPFFI {
+    header "zenith_dsp.h"
+    export *
+}

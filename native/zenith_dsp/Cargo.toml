@@ -1,0 +1,24 @@
+[package]
+name = "zenith_dsp"
+version = "0.1.0"
+edition = "2021"
+publish = false
+
+[lib]
+name = "zenith_dsp"
+crate-type = ["staticlib", "cdylib", "rlib"]
+
+[features]
+default = ["c-ffi"]
+c-ffi = []
+android-jni = ["dep:jni"]
+
+[dependencies]
+jni = { version = "0.21", optional = true }
+realfft = "3"
+
+[profile.release]
+opt-level = 3
+lto = true
+codegen-units = 1
+strip = true
