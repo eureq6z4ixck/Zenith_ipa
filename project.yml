@@ -32,6 +32,9 @@ targets:
     platform: iOS
     sources:
       - path: ZenithApp
+        excludes:
+          - "Info.plist"
+          - "*.entitlements"
     dependencies:
       - package: ZenithPackages
         product: ZenithCore

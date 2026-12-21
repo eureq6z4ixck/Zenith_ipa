@@ -3,16 +3,16 @@ import XCTest
 
 final class ZenithLyricsTests: XCTestCase {
 
-    func testEnhancedLrcWordSyncAndEntityDecoding() {
+    func testEnhancedLrcWordSyncAndEntityDecoding() throws {
         let raw = """
         [00:10.00]<00:10.00>I&#x27;m <00:10.50>flying <00:11.20>high
         [00:14.00]<00:14.00>To <00:14.40>Zenith
         """
-        let parsed = EnhancedLrcParser.parse(raw, providerName: "SimpMusic")
-        XCTAssertEqual(parsed?.syncKind, .word)
-        XCTAssertEqual(parsed?.lines.count, 2)
-        XCTAssertEqual(parsed?.lines[0].words.first?.text, "I'm")
-        XCTAssertEqual(parsed?.lines[0].words[1].progress(at: 10_850), 0.5, accuracy: 0.05)
+        let parsed = try XCTUnwrap(EnhancedLrcParser.parse(raw, providerName: "SimpMusic"))
+        XCTAssertEqual(parsed.syncKind, .word)
+        XCTAssertEqual(parsed.lines.count, 2)
+        XCTAssertEqual(parsed.lines[0].words.first?.text, "I'm")
+        XCTAssertEqual(parsed.lines[0].words[1].progress(at: 10_850), 0.5, accuracy: 0.05)
     }
 
     func testTtmlWordTimingParser() {
