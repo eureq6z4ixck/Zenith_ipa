@@ -52,7 +52,7 @@ public enum ZenithMetrics {
 
 // MARK: - iOS 26 Native Liquid Glass Wrapper (Safe on Xcode 16 & Xcode 26)
 
-public struct ZenithGlassModifier<S: Shape>: ViewModifier {
+public struct ZenithGlassModifier<S: InsettableShape>: ViewModifier {
     let shape: S
     let enabled: Bool
     let frostedOnly: Bool
@@ -115,7 +115,7 @@ public struct ZenithGlassModifier<S: Shape>: ViewModifier {
 }
 
 public extension View {
-    func zenithGlass<S: Shape>(
+    func zenithGlass<S: InsettableShape>(
         in shape: S,
         settings: AppSettings? = nil,
         interactive: Bool = true,
